@@ -2,179 +2,493 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Torneo di Padel — 4 Amici</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f0fdf4" />
+  <title>Torneo Padel — Bordocampo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --border: rgba(148, 163, 184, 0.2);
+      --court-light: #f2f8f5;
+      --court-surface: #ffffff;
+      --court-card: #f8fcfb;
+      --court-line: rgba(15, 118, 110, 0.18);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    body {
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-      line-height: 1.45;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--court-light);
+      color: #0f172a;
+      overflow-x: hidden;
     }
 
-    .wrap {
-      max-width: 680px;
-      margin: 0 auto;
+    .court-bg {
+      background-color: var(--court-light);
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16), transparent 55%),
+        radial-gradient(circle at 90% 25%, rgba(14, 165, 233, 0.12), transparent 45%),
+        linear-gradient(to bottom, rgba(242, 248, 245, 0.9), rgba(235, 245, 240, 0.98));
+      min-height: 100vh;
     }
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
+    .glass-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(247, 252, 250, 0.98) 100%);
+      border: 1px solid var(--court-line);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
     }
 
-    h1 {
-      font-size: 1.35rem;
+    .btn-touch {
+      transition: transform 0.08s ease, filter 0.15s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+
+    .btn-touch:active {
+      transform: scale(0.96);
+    }
+
+    .btn-score-plus {
+      min-height: 68px;
+      box-shadow: 0 8px 18px rgba(5, 150, 105, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-score-minus {
+      min-height: 48px;
+    }
+
+    .safe-bottom {
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Nasconde le frecce di default degli input numerici per un aspetto pulito da app */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
       margin: 0;
     }
-
-    .status {
-      font-size: 0.8rem;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      white-space: nowrap;
-    }
-
-    .status.ok {
-      background: rgba(34, 197, 94, 0.14);
-      color: var(--ok);
-      border-color: rgba(34, 197, 94, 0.35);
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .card h2 {
-      font-size: 1rem;
-      margin: 0 0 10px;
-    }
-
-    .match {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .match:last-child { margin-bottom: 0; }
-
-    .match-title {
-      font-weight: 600;
-      font-size: 0.95rem;
-      margin-bottom: 8px;
-      color: #e2e8f0;
-    }
-
-    .score-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
     input[type="number"] {
-      width: 68px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1rem;
-      text-align: center;
-    }
-
-    button {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 0;
-      background: var(--accent);
-      color: #06202a;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    button.secondary {
-      background: rgba(148, 163, 184, 0.18);
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-    }
-
-    th, td {
-      padding: 9px 6px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th { color: var(--muted); font-weight: 600; }
-    td.num, th.num { text-align: right; }
-
-    .hint {
-      color: var(--muted);
-      font-size: 0.82rem;
-      margin-top: 8px;
+      -moz-appearance: textfield;
     }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <h1>Padel — 4 Amici</h1>
-      <div id="syncStatus" class="status">Connessione...</div>
-    </header>
+<body class="court-bg text-slate-900 antialiased">
+  <!-- Barra superiore compatta per smartphone -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 border-b border-teal-700/15">
+    <div class="max-w-3xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center font-black text-lg shadow-md shrink-0">
+          🎾
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-slate-900 truncate">Torneo Padel</h1>
+            <span id="cloudSyncBadge" class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+              Sync...
+            </span>
+          </div>
+          <p id="headerSubtitle" class="text-[11px] sm:text-xs text-slate-600 truncate">
+            4 giocatori · Bonus + TB automatici
+          </p>
+        </div>
+      </div>
 
-    <section class="card">
-      <h2>Partite</h2>
-      <div id="matchesList"></div>
-      <div class="hint">Inserisci i game o i punti e premi Salva: si aggiorna in tempo reale.</div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="undoBtn"
+          type="button"
+          onclick="undoLastAction()"
+          disabled
+          class="btn-touch px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-extrabold text-slate-700 disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1"
+          title="Annulla ultimo tocco"
+        >
+          <span>↩</span>
+          <span class="hidden sm:inline">Annulla</span>
+        </button>
+        <button
+          type="button"
+          onclick="openCreateMatchModal('official')"
+          class="btn-touch px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black shadow-sm flex items-center gap-1"
+        >
+          <span>+</span>
+          <span>Giornata</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notifica toast non bloccante -->
+  <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-200 opacity-0 -translate-y-2 w-[92%] max-w-md">
+    <div id="toastInner" class="px-4 py-2.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow-xl text-center border border-emerald-400"></div>
+  </div>
+
+  <!-- Contenitore principale delle viste -->
+  <main class="max-w-3xl mx-auto px-3.5 pt-3 safe-bottom space-y-4">
+
+    <!-- SCHEDA 1: CAMPO (Segnapunti rapido bordocampo) -->
+    <section id="tab-campo" class="tab-panel space-y-3.5">
+      <!-- Selettore partita attiva + azioni rapide -->
+      <div class="glass-card rounded-3xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <label for="activeMatchSelect" class="text-[11px] font-extrabold uppercase tracking-wider text-teal-800">
+            Partita sul campo
+          </label>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              onclick="createQuickExtraSet()"
+              class="btn-touch px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-[11px] font-extrabold"
+            >
+              + 3° Set Extra
+            </button>
+          </div>
+        </div>
+
+        <select
+          id="activeMatchSelect"
+          onchange="changeActiveMatch(this.value)"
+          class="w-full min-h-[48px] px-3.5 rounded-2xl bg-white border border-teal-700/25 text-slate-900 font-bold text-sm focus:outline-none focus:border-emerald-500"
+        ></select>
+      </div>
+
+      <!-- Pannello segnapunti principale -->
+      <div id="scoreboardPanel" class="glass-card rounded-3xl p-4 space-y-4">
+        <!-- Popolato via JS -->
+      </div>
+
+      <!-- Riepilogo punti calcolati in tempo reale per i 4 giocatori del match -->
+      <div class="glass-card rounded-3xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-800">
+            Punti assegnati da questo match
+          </span>
+          <span id="matchBonusHint" class="text-[11px] font-semibold text-slate-600"></span>
+        </div>
+        <div id="liveMatchPointsGrid" class="grid grid-cols-2 gap-2">
+          <!-- Popolato via JS -->
+        </div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>Classifica (Game vinti)</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Giocatore</th>
-            <th class="num">G</th>
-            <th class="num">V</th>
-            <th class="num">Game</th>
-          </tr>
-        </thead>
-        <tbody id="standingsBody"></tbody>
-      </table>
+    <!-- SCHEDA 2: PARTITE (Giornate precaricate + illimitate + 3° set extra) -->
+    <section id="tab-partite" class="tab-panel hidden space-y-3.5">
+      <div class="glass-card rounded-3xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 class="text-base font-black text-slate-900">Giornate e Partite</h2>
+            <p class="text-xs text-slate-600">Le prime 3 giornate sono pronte; puoi aggiungerne quante vuoi.</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onclick="openCreateMatchModal('official')"
+              class="btn-touch flex-1 sm:flex-initial px-3.5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs"
+            >
+              + Nuova Giornata
+            </button>
+            <button
+              type="button"
+              onclick="openCreateMatchModal('extra_set')"
+              class="btn-touch flex-1 sm:flex-initial px-3.5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs"
+            >
+              + 3° Set Extra
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtri rapidi -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <button type="button" data-filter="all" onclick="setMatchFilter('all')" class="match-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-white shrink-0">
+            Tutte
+          </button>
+          <button type="button" data-filter="official" onclick="setMatchFilter('official')" class="match-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200/80 text-slate-700 shrink-0">
+            Match Ufficiali
+          </button>
+          <button type="button" data-filter="extra_set" onclick="setMatchFilter('extra_set')" class="match-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200/80 text-slate-700 shrink-0">
+            3° Set Extra
+          </button>
+        </div>
+      </div>
+
+      <div id="matchesListContainer" class="space-y-3">
+        <!-- Popolato via JS -->
+      </div>
     </section>
+
+    <!-- SCHEDA 3: CLASSIFICA (Spareggio a 3 livelli live) -->
+    <section id="tab-classifica" class="tab-panel hidden space-y-3.5">
+      <div class="glass-card rounded-3xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-black text-slate-900">Classifica Generale</h2>
+            <p class="text-xs text-slate-600">
+              Spareggio: <strong class="text-slate-900">1° Punti</strong> → <strong class="text-slate-900">2° Game Vinti</strong> → <strong class="text-slate-900">3° Diff. Game</strong>
+            </p>
+          </div>
+          <span id="completedMatchesBadge" class="px-2.5 py-1 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 text-xs font-extrabold shrink-0"></span>
+        </div>
+      </div>
+
+      <!-- Card podio / classifica mobile -->
+      <div id="standingsCardsContainer" class="space-y-2.5">
+        <!-- Popolato via JS -->
+      </div>
+
+      <!-- Tabella completa con statistiche -->
+      <div class="glass-card rounded-3xl p-3 overflow-hidden">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-teal-800 mb-2 px-1">
+          Tabella Dettaglio Statistiche
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-600">
+                <th class="py-2 px-2">#</th>
+                <th class="py-2 px-2">Giocatore</th>
+                <th class="py-2 px-1.5 text-center">M</th>
+                <th class="py-2 px-1.5 text-center">2-0</th>
+                <th class="py-2 px-1.5 text-center">2-1</th>
+                <th class="py-2 px-1.5 text-center">1-2</th>
+                <th class="py-2 px-1.5 text-center">0-2</th>
+                <th class="py-2 px-1.5 text-center">Bon</th>
+                <th class="py-2 px-1.5 text-center">GW</th>
+                <th class="py-2 px-1.5 text-center">GL</th>
+                <th class="py-2 px-1.5 text-center">Diff</th>
+                <th class="py-2 px-2 text-right">PT</th>
+              </tr>
+            </thead>
+            <tbody id="standingsTableBody" class="divide-y divide-slate-200/80">
+              <!-- Popolato via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHEDA 4: REGOLE & BACKUP (Regole, JSON export/import, installazione Home) -->
+    <section id="tab-regole" class="tab-panel hidden space-y-3.5">
+      <div class="glass-card rounded-3xl p-4 space-y-3">
+        <h2 class="text-base font-black text-slate-900">Regolamento Punteggi & Tie-Break</h2>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200">
+            <div class="text-emerald-800 font-black">Vittoria 2-0</div>
+            <div class="text-lg font-black text-slate-900 mt-0.5">+6 pt</div>
+            <div class="text-[11px] text-slate-600">a ciascuno dei 2 giocatori</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-teal-50/80 border border-teal-200">
+            <div class="text-teal-800 font-black">Vittoria 2-1</div>
+            <div class="text-lg font-black text-slate-900 mt-0.5">+5 pt</div>
+            <div class="text-[11px] text-slate-600">a ciascuno dei 2 giocatori</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-sky-50/80 border border-sky-200">
+            <div class="text-sky-800 font-black">Sconfitta 1-2</div>
+            <div class="text-lg font-black text-slate-900 mt-0.5">+2 pt</div>
+            <div class="text-[11px] text-slate-600">consolazione al 3° set</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-100 border border-slate-200">
+            <div class="text-slate-700 font-black">Sconfitta 0-2</div>
+            <div class="text-lg font-black text-slate-900 mt-0.5">0 pt</div>
+            <div class="text-[11px] text-slate-600">solo punti dei game vinti</div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300/70 text-xs space-y-1">
+          <div class="font-black text-amber-900">🎾 Bonus Tie-Break & 3° Set Extra (automatici dal punteggio)</div>
+          <p class="text-slate-700 leading-relaxed">
+            • <strong>Ogni game vinto</strong> in tutti i set vale <strong>+1 pt</strong> per giocatore.<br />
+            • <strong>Set perso al tie-break</strong> (es. <code>6-7</code> o <code>7-6</code>): rilevato automaticamente e premia con <strong>+1 pt bonus</strong> per set (non somma ai Game Vinti GW).<br />
+            • <strong>Partita persa al 3° set al tie-break</strong>: rilevata automaticamente sul 3° set al TB e assegna <strong>+1 pt extra</strong> (con bonus sconfitta <code>1-2</code> calibrato così chi vince <code>2-1</code> resta sempre davanti).<br />
+            • <strong>3° Set Extra</strong> (anche con cambio coppie): conteggia <strong>solo i game</strong> (<code>+1 pt/game</code>), senza bonus set/partita.
+          </p>
+        </div>
+      </div>
+
+      <!-- Backup JSON e Reset -->
+      <div class="glass-card rounded-3xl p-4 space-y-3">
+        <h3 class="text-sm font-black text-slate-900">Sincronizzazione Cloud & Backup JSON</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          I punteggi si sincronizzano in tempo reale su Firebase Firestore e restano salvati anche sul telefono. Puoi anche esportare o importare un file JSON come copia extra.
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onclick="exportJsonBackup()"
+            class="btn-touch min-h-[48px] px-3 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs"
+          >
+            ⬇ Esporta JSON
+          </button>
+          <label class="btn-touch min-h-[48px] px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-black text-xs flex items-center justify-center cursor-pointer">
+            ⬆ Importa JSON
+            <input type="file" id="importJsonInput" accept="application/json,.json" onchange="importJsonBackup(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
+          <span class="text-xs text-slate-600">Vuoi azzerare tutti i punteggi?</span>
+          <button
+            type="button"
+            onclick="openResetModal()"
+            class="btn-touch px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 font-extrabold text-xs"
+          >
+            Reset Torneo
+          </button>
+        </div>
+      </div>
+
+      <!-- Guida installazione su Schermata Home -->
+      <div class="glass-card rounded-3xl p-4 space-y-2.5 text-xs">
+        <h3 class="text-sm font-black text-slate-900">Aggiungi alla Schermata Home</h3>
+        <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+          <div class="font-black text-emerald-800">iPhone (Safari)</div>
+          <p class="text-slate-700">Apri in Safari → tocca <strong>Condividi</strong> (quadrato con freccia) → <strong>Aggiungi a schermata Home</strong>.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-1">
+          <div class="font-black text-sky-800">Android (Chrome)</div>
+          <p class="text-slate-700">Apri in Chrome → tocca il menu <strong>⋮</strong> in alto a destra → <strong>Aggiungi a schermata Home</strong>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation Bar fissa per pollice/mano singola -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 backdrop-blur-lg bg-white/95 border-t border-slate-200 nav-safe shadow-[0_-6px_20px_rgba(15,23,42,0.06)]">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 px-1 py-1.5">
+      <button type="button" data-tab="campo" onclick="switchTab('campo')" class="bottom-nav-btn btn-touch flex flex-col items-center justify-center py-1.5 rounded-2xl text-emerald-700 bg-emerald-50">
+        <span class="text-lg leading-none">🎾</span>
+        <span class="text-[11px] font-black mt-1">Campo</span>
+      </button>
+      <button type="button" data-tab="partite" onclick="switchTab('partite')" class="bottom-nav-btn btn-touch flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500">
+        <span class="text-lg leading-none">📅</span>
+        <span class="text-[11px] font-bold mt-1">Partite</span>
+      </button>
+      <button type="button" data-tab="classifica" onclick="switchTab('classifica')" class="bottom-nav-btn btn-touch flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500">
+        <span class="text-lg leading-none">🏆</span>
+        <span class="text-[11px] font-bold mt-1">Classifica</span>
+      </button>
+      <button type="button" data-tab="regole" onclick="switchTab('regole')" class="bottom-nav-btn btn-touch flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500">
+        <span class="text-lg leading-none">⚙️</span>
+        <span class="text-[11px] font-bold mt-1">Regole</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modale Crea / Modifica Giornata o 3° Set Extra -->
+  <div id="matchFormModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/45 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg glass-card rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 space-y-3.5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span id="formModalTag" class="text-[10px] font-black uppercase tracking-wider text-teal-700">NUOVA INSERZIONE</span>
+          <h3 id="formModalTitle" class="text-lg font-black text-slate-900">Nuova Giornata</h3>
+        </div>
+        <button type="button" onclick="closeMatchFormModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black">✕</button>
+      </div>
+
+      <form id="matchForm" onsubmit="submitMatchForm(event)" class="space-y-3">
+        <!-- Selettore tipo -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="modalTypeOfficialBtn" onclick="setModalFormType('official')" class="btn-touch px-3 py-2.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs sm:text-sm">
+            🏆 Match Ufficiale
+          </button>
+          <button type="button" id="modalTypeExtraBtn" onclick="setModalFormType('extra_set')" class="btn-touch px-3 py-2.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 font-black text-xs sm:text-sm">
+            ⚡ 3° Set Extra
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-extrabold uppercase text-teal-800 mb-1">Titolo / Giornata</label>
+            <input id="formLabelInput" type="text" required placeholder="Es. 4ª Giornata" class="w-full min-h-[44px] px-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold uppercase text-teal-800 mb-1">Data / Nota</label>
+            <input id="formDateInput" type="text" placeholder="Es. Gio 10 Dic" class="w-full min-h-[44px] px-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-bold" />
+          </div>
+        </div>
+
+        <!-- Coppia A -->
+        <div class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2">
+          <div class="text-[11px] font-black uppercase tracking-wider text-emerald-800">Coppia A</div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="formP1" class="min-h-[44px] px-2.5 rounded-xl bg-white border border-emerald-300 text-slate-900 text-sm font-bold"></select>
+            <select id="formP2" class="min-h-[44px] px-2.5 rounded-xl bg-white border border-emerald-300 text-slate-900 text-sm font-bold"></select>
+          </div>
+        </div>
+
+        <!-- Coppia B -->
+        <div class="p-3 rounded-2xl bg-sky-50/80 border border-sky-200 space-y-2">
+          <div class="text-[11px] font-black uppercase tracking-wider text-sky-800">Coppia B</div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="formP3" class="min-h-[44px] px-2.5 rounded-xl bg-white border border-sky-300 text-slate-900 text-sm font-bold"></select>
+            <select id="formP4" class="min-h-[44px] px-2.5 rounded-xl bg-white border border-sky-300 text-slate-900 text-sm font-bold"></select>
+          </div>
+        </div>
+
+        <div id="formPairError" class="hidden px-3 py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold">
+          Seleziona 4 giocatori distinti tra Coppia A e Coppia B.
+        </div>
+
+        <!-- Punteggio opzionale diretto -->
+        <div id="formSetsInputs" class="space-y-2">
+          <!-- Popolato via JS -->
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-1">
+          <button
+            id="formDeleteBtn"
+            type="button"
+            onclick="deleteEditingMatch()"
+            class="hidden btn-touch min-h-[48px] px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 font-black text-xs"
+          >
+            Elimina
+          </button>
+          <button
+            type="button"
+            onclick="closeMatchFormModal()"
+            class="btn-touch min-h-[48px] px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs"
+          >
+            Annulla
+          </button>
+          <button
+            type="submit"
+            class="btn-touch flex-1 min-h-[48px] px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm shadow-md"
+          >
+            Salva Partita
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale conferma Reset Torneo (senza alert/confirm nativi) -->
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/45 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 space-y-4">
+      <div class="space-y-1.5">
+        <span class="text-[10px] font-black uppercase tracking-wider text-rose-600">ATTENZIONE</span>
+        <h3 class="text-lg font-black text-slate-900">Azzerare il torneo?</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Verranno ripristinate le 3 giornate iniziali senza punteggi e rimosse eventuali partite o set extra aggiunti.
+        </p>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="closeResetModal()" class="btn-touch flex-1 min-h-[46px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs">
+          Annulla
+        </button>
+        <button type="button" onclick="confirmResetTournament()" class="btn-touch flex-1 min-h-[46px] rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs">
+          Sì, Azzera Tutto
+        </button>
+      </div>
+    </div>
   </div>
 
   <script type="module">
@@ -197,125 +511,1275 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const tournamentRef = doc(db, "tornei", "quattro-amici");
+    const tournamentDocRef = doc(db, "tornei", "quattro-amici");
 
-    const PLAYERS = ["Andreuccio", "Rosariuccio", "Giovannino", "Matteuccio"];
+    const STORAGE_KEY = 'torneo_padel_bordocampo_v1';
+    const PLAYERS = ['Andreuccio', 'Rosariuccio', 'Giovannino', 'Matteuccio'];
 
-    const DEFAULT_MATCHES = [
-      { id: "m1", pairA: ["Andreuccio", "Rosariuccio"], pairB: ["Giovannino", "Matteuccio"], scoreA: 0, scoreB: 0 },
-      { id: "m2", pairA: ["Andreuccio", "Giovannino"], pairB: ["Rosariuccio", "Matteuccio"], scoreA: 0, scoreB: 0 },
-      { id: "m3", pairA: ["Andreuccio", "Matteuccio"], pairB: ["Rosariuccio", "Giovannino"], pairAName: "", scoreA: 0, scoreB: 0 }
-    ];
+    let appState = null;
+    let undoStack = [];
+    let currentTab = 'campo';
+    let matchFilter = 'all';
+    let modalFormType = 'official';
+    let editingMatchId = null;
+    let toastTimer = null;
+    let ignoreNextSnapshot = false;
 
-    const statusEl = document.getElementById("syncStatus");
-    const matchesListEl = document.getElementById("matchesList");
-    const standingsBodyEl = document.getElementById("standingsBody");
+    function setCloudBadge(mode) {
+      const el = document.getElementById('cloudSyncBadge');
+      if (!el) return;
+      if (mode === 'live') {
+        el.textContent = 'Live Cloud';
+        el.className = 'px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+      } else if (mode === 'offline') {
+        el.textContent = 'Locale';
+        el.className = 'px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-slate-200 text-slate-700 border border-slate-300';
+      } else {
+        el.textContent = 'Sync...';
+        el.className = 'px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-amber-100 text-amber-900 border border-amber-300';
+      }
+    }
 
-    let currentMatches = structuredClone(DEFAULT_MATCHES);
+    function showToast(msg, tone = 'ok') {
+      const banner = document.getElementById('toastBanner');
+      const inner = document.getElementById('toastInner');
+      if (!banner || !inner) return;
 
-    function renderMatches(matches) {
-      matchesListEl.innerHTML = "";
-      matches.forEach((m, idx) => {
-        const div = document.createElement("div");
-        div.className = "match";
-        div.innerHTML = `
-          <div class="match-title">Partita ${idx + 1}: ${m.pairA.join(" & ")} vs ${m.pairB.join(" & ")}</div>
-          <div class="score-row">
-            <input type="number" min="0" max="99" id="a_${m.id}" value="${m.scoreA ?? 0}" aria-label="Punteggio coppia A" />
-            <span>—</span>
-            <input type="number" min="0" max="99" id="b_${m.id}" value="${m.scoreB ?? 0}" aria-label="Punteggio coppia B" />
-            <button type="button" data-save="${m.id}">Salva</button>
+      if (tone === 'warn') {
+        inner.className = 'px-4 py-2.5 rounded-2xl bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-2xl text-center border border-amber-100';
+      } else if (tone === 'err') {
+        inner.className = 'px-4 py-2.5 rounded-2xl bg-rose-500 text-white font-extrabold text-xs sm:text-sm shadow-2xl text-center border border-rose-300';
+      } else {
+        inner.className = 'px-4 py-2.5 rounded-2xl bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-2xl text-center border border-emerald-200';
+      }
+
+      inner.textContent = msg;
+      banner.classList.remove('opacity-0', '-translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-2');
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeMatch(m) {
+      const sets = [0, 1, 2].map((i) => {
+        const s = Array.isArray(m.sets) && m.sets[i] ? m.sets[i] : {};
+        return {
+          a: typeof s.a === 'number' && !Number.isNaN(s.a) ? Math.max(0, Math.floor(s.a)) : null,
+          b: typeof s.b === 'number' && !Number.isNaN(s.b) ? Math.max(0, Math.floor(s.b)) : null
+        };
+      });
+      const pA = Array.isArray(m.pairA) && m.pairA.length === 2 ? [m.pairA[0], m.pairA[1]] : ['Andreuccio', 'Rosariuccio'];
+      const pB = Array.isArray(m.pairB) && m.pairB.length === 2 ? [m.pairB[0], m.pairB[1]] : ['Giovannino', 'Matteuccio'];
+
+      return {
+        id: m.id || ('m-' + Math.random().toString(36).slice(2, 8)),
+        type: m.type === 'extra_set' ? 'extra_set' : 'official',
+        label: String(m.label || (m.type === 'extra_set' ? '3° Set Extra' : 'Giornata')),
+        dateLabel: String(m.dateLabel || 'Da definire'),
+        pairA: pA,
+        pairB: pB,
+        activeSetIndex: typeof m.activeSetIndex === 'number' ? Math.min(2, Math.max(0, m.activeSetIndex)) : 0,
+        sets
+      };
+    }
+
+    function sanitizeStateData(candidate) {
+      if (!candidate || !Array.isArray(candidate.matches) || candidate.matches.length === 0) {
+        return null;
+      }
+      const normalizedMatches = candidate.matches.map(normalizeMatch);
+      const activeExists = normalizedMatches.some((m) => m.id === candidate.activeMatchId);
+      return {
+        activeMatchId: activeExists ? candidate.activeMatchId : normalizedMatches[0].id,
+        matches: normalizedMatches
+      };
+    }
+
+    function createDefaultMatches() {
+      return [
+        {
+          id: 'm-1',
+          type: 'official',
+          label: '1ª Giornata',
+          dateLabel: 'Lun 7 Dic',
+          pairA: ['Andreuccio', 'Rosariuccio'],
+          pairB: ['Giovannino', 'Matteuccio'],
+          activeSetIndex: 0,
+          sets: [
+            { a: null, b: null },
+            { a: null, b: null },
+            { a: null, b: null }
+          ]
+        },
+        {
+          id: 'm-2',
+          type: 'official',
+          label: '2ª Giornata',
+          dateLabel: 'Da definire',
+          pairA: ['Andreuccio', 'Giovannino'],
+          pairB: ['Rosariuccio', 'Matteuccio'],
+          activeSetIndex: 0,
+          sets: [
+            { a: null, b: null },
+            { a: null, b: null },
+            { a: null, b: null }
+          ]
+        },
+        {
+          id: 'm-3',
+          type: 'official',
+          label: '3ª Giornata',
+          dateLabel: 'Da definire',
+          pairA: ['Andreuccio', 'Matteuccio'],
+          pairB: ['Rosariuccio', 'Giovannino'],
+          activeSetIndex: 0,
+          sets: [
+            { a: null, b: null },
+            { a: null, b: null },
+            { a: null, b: null }
+          ]
+        }
+      ];
+    }
+
+    function createInitialState() {
+      const defaults = createDefaultMatches();
+      return {
+        activeMatchId: defaults[0].id,
+        matches: defaults
+      };
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        return sanitizeStateData(parsed) || createInitialState();
+      } catch (err) {
+        return createInitialState();
+      }
+    }
+
+    function saveState(syncToCloud = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        showToast('Spazio salvataggio locale pieno', 'warn');
+      }
+
+      if (!syncToCloud) return;
+
+      ignoreNextSnapshot = true;
+      setDoc(tournamentDocRef, {
+        state: appState,
+        updatedAt: new Date().toISOString()
+      }, { merge: true }).then(() => {
+        setCloudBadge('live');
+      }).catch(() => {
+        ignoreNextSnapshot = false;
+        setCloudBadge('offline');
+      });
+    }
+
+    function startCloudListener() {
+      onSnapshot(
+        tournamentDocRef,
+        (snap) => {
+          setCloudBadge('live');
+          if (ignoreNextSnapshot) {
+            ignoreNextSnapshot = false;
+            return;
+          }
+          if (!snap.exists()) {
+            saveState(true);
+            return;
+          }
+          const data = snap.data();
+          const remoteState = sanitizeStateData(data && data.state ? data.state : null);
+          if (!remoteState) return;
+
+          const currentSerialized = JSON.stringify(appState);
+          const remoteSerialized = JSON.stringify(remoteState);
+          if (currentSerialized !== remoteSerialized) {
+            appState = remoteState;
+            try {
+              localStorage.setItem(STORAGE_KEY, remoteSerialized);
+            } catch (_) {}
+            renderAll();
+          }
+        },
+        () => {
+          setCloudBadge('offline');
+        }
+      );
+    }
+
+    function pushUndoSnapshot() {
+      undoStack.push(JSON.stringify(appState));
+      if (undoStack.length > 25) undoStack.shift();
+      updateUndoButton();
+    }
+
+    function updateUndoButton() {
+      const btn = document.getElementById('undoBtn');
+      if (btn) btn.disabled = undoStack.length === 0;
+    }
+
+    function undoLastAction() {
+      if (undoStack.length === 0) return;
+      const prev = undoStack.pop();
+      appState = JSON.parse(prev);
+      saveState(true);
+      updateUndoButton();
+      renderAll();
+      showToast('Ultimo tocco annullato');
+    }
+
+    function isTiebreakSet(a, b) {
+      if (typeof a !== 'number' || typeof b !== 'number') return false;
+      return (a === 6 && b === 7) || (a === 7 && b === 6);
+    }
+
+    function computeMatchResult(match) {
+      const m = normalizeMatch(match);
+
+      if (m.type === 'extra_set') {
+        let gwA = 0;
+        let gwB = 0;
+        m.sets.forEach((s) => {
+          if (typeof s.a === 'number') gwA += s.a;
+          if (typeof s.b === 'number') gwB += s.b;
+        });
+        const hasGames = gwA + gwB > 0;
+        return {
+          isExtra: true,
+          isFinished: false,
+          hasStarted: hasGames,
+          setsA: 0,
+          setsB: 0,
+          outcomeA: hasGames ? 'Set Extra' : 'In attesa',
+          outcomeB: hasGames ? 'Set Extra' : 'In attesa',
+          bonusA: 0,
+          bonusB: 0,
+          gwA,
+          gwB,
+          pointsA: gwA,
+          pointsB: gwB,
+          tbLostSetsA: 0,
+          tbLostSetsB: 0,
+          lost3rdSetTbA: false,
+          lost3rdSetTbB: false,
+          summaryText: hasGames ? `Extra ${gwA}-${gwB} (solo game)` : '3° Set Extra (solo game)'
+        };
+      }
+
+      let setsA = 0;
+      let setsB = 0;
+      let gwA = 0;
+      let gwB = 0;
+      let hasAnyScore = false;
+      let tbLostSetsA = 0;
+      let tbLostSetsB = 0;
+
+      m.sets.forEach((s, idx) => {
+        const a = typeof s.a === 'number' ? s.a : 0;
+        const b = typeof s.b === 'number' ? s.b : 0;
+        if (typeof s.a === 'number' || typeof s.b === 'number') {
+          hasAnyScore = true;
+        }
+        gwA += a;
+        gwB += b;
+
+        if (typeof s.a === 'number' && typeof s.b === 'number') {
+          if (a > b) {
+            setsA += 1;
+            if (idx < 2 && isTiebreakSet(a, b)) tbLostSetsB += 1;
+          } else if (b > a) {
+            setsB += 1;
+            if (idx < 2 && isTiebreakSet(a, b)) tbLostSetsA += 1;
+          }
+        }
+      });
+
+      const isFinished = setsA === 2 || setsB === 2;
+      let bonusA = 0;
+      let bonusB = 0;
+      let outcomeA = hasAnyScore ? 'In corso' : 'Da giocare';
+      let outcomeB = hasAnyScore ? 'In corso' : 'Da giocare';
+      let lost3rdSetTbA = false;
+      let lost3rdSetTbB = false;
+
+      if (isFinished) {
+        outcomeA = `${setsA}-${setsB}`;
+        outcomeB = `${setsB}-${setsA}`;
+
+        if (setsA === 2 && setsB === 0) {
+          bonusA += 6;
+          bonusB += 0;
+        } else if (setsA === 2 && setsB === 1) {
+          bonusA += 5;
+          bonusB += 2;
+        } else if (setsB === 2 && setsA === 0) {
+          bonusB += 6;
+          bonusA += 0;
+        } else if (setsB === 2 && setsA === 1) {
+          bonusB += 5;
+          bonusA += 2;
+        }
+
+        const s3 = m.sets[2];
+        if (setsA + setsB === 3 && s3 && isTiebreakSet(s3.a, s3.b)) {
+          if (s3.a > s3.b) {
+            tbLostSetsB += 1;
+            lost3rdSetTbB = true;
+            if (!(setsA === 2 && setsB === 1 && tbLostSetsB > 1)) {
+              bonusB += 1;
+            }
+          } else if (s3.b > s3.a) {
+            tbLostSetsA += 1;
+            lost3rdSetTbA = true;
+            if (!(setsB === 2 && setsA === 1 && tbLostSetsA > 1)) {
+              bonusA += 1;
+            }
+          }
+        }
+      }
+
+      bonusA += tbLostSetsA;
+      bonusB += tbLostSetsB;
+
+      const setsStr = m.sets
+        .filter((s) => typeof s.a === 'number' || typeof s.b === 'number')
+        .map((s) => `${s.a ?? 0}-${s.b ?? 0}${isTiebreakSet(s.a, s.b) ? ' (TB)' : ''}`)
+        .join(' · ');
+
+      return {
+        isExtra: false,
+        isFinished,
+        hasStarted: hasAnyScore,
+        setsA,
+        setsB,
+        outcomeA,
+        outcomeB,
+        bonusA,
+        bonusB,
+        gwA,
+        gwB,
+        pointsA: bonusA + gwA,
+        pointsB: bonusB + gwB,
+        tbLostSetsA,
+        tbLostSetsB,
+        lost3rdSetTbA,
+        lost3rdSetTbB,
+        summaryText: setsStr || 'Nessun game inserito'
+      };
+    }
+
+    function computeStandings() {
+      const statsMap = {};
+      PLAYERS.forEach((name) => {
+        statsMap[name] = {
+          player: name,
+          matchesPlayed: 0,
+          w20: 0,
+          w21: 0,
+          l12: 0,
+          l02: 0,
+          bonusPoints: 0,
+          gw: 0,
+          gl: 0,
+          diff: 0,
+          points: 0
+        };
+      });
+
+      let completedOfficialCount = 0;
+
+      appState.matches.forEach((match) => {
+        const res = computeMatchResult(match);
+        if (!res.isExtra && res.isFinished) {
+          completedOfficialCount += 1;
+        }
+
+        match.pairA.forEach((p) => {
+          if (!statsMap[p]) return;
+          statsMap[p].gw += res.gwA;
+          statsMap[p].gl += res.gwB;
+          if (!res.isExtra && res.isFinished) {
+            statsMap[p].matchesPlayed += 1;
+            statsMap[p].bonusPoints += res.bonusA;
+            if (res.outcomeA === '2-0') statsMap[p].w20 += 1;
+            else if (res.outcomeA === '2-1') statsMap[p].w21 += 1;
+            else if (res.outcomeA === '1-2') statsMap[p].l12 += 1;
+            else if (res.outcomeA === '0-2') statsMap[p].l02 += 1;
+          }
+        });
+
+        match.pairB.forEach((p) => {
+          if (!statsMap[p]) return;
+          statsMap[p].gw += res.gwB;
+          statsMap[p].gl += res.gwA;
+          if (!res.isExtra && res.isFinished) {
+            statsMap[p].matchesPlayed += 1;
+            statsMap[p].bonusPoints += res.bonusB;
+            if (res.outcomeB === '2-0') statsMap[p].w20 += 1;
+            else if (res.outcomeB === '2-1') statsMap[p].w21 += 1;
+            else if (res.outcomeB === '1-2') statsMap[p].l12 += 1;
+            else if (res.outcomeB === '0-2') statsMap[p].l02 += 1;
+          }
+        });
+      });
+
+      const rows = Object.values(statsMap).map((s) => ({
+        ...s,
+        diff: s.gw - s.gl,
+        points: s.bonusPoints + s.gw
+      }));
+
+      rows.sort((a, b) => {
+        if (b.points !== a.points) return b.points - a.points;
+        if (b.gw !== a.gw) return b.gw - a.gw;
+        if (b.diff !== a.diff) return b.diff - a.diff;
+        return a.player.localeCompare(b.player, 'it');
+      });
+
+      let currentRank = 1;
+      const ranked = rows.map((row, idx) => {
+        if (idx > 0) {
+          const prev = rows[idx - 1];
+          const sameAllThree =
+            row.points === prev.points &&
+            row.gw === prev.gw &&
+            row.diff === prev.diff;
+          if (!sameAllThree) {
+            currentRank = idx + 1;
+          }
+        }
+        return { ...row, rank: currentRank };
+      });
+
+      return { ranked, completedOfficialCount };
+    }
+
+    function getActiveMatch() {
+      const found = appState.matches.find((m) => m.id === appState.activeMatchId);
+      if (found) return found;
+      appState.activeMatchId = appState.matches[0].id;
+      return appState.matches[0];
+    }
+
+    window.changeActiveMatch = function(matchId) {
+      appState.activeMatchId = matchId;
+      saveState(true);
+      renderScoreboard();
+      renderMatchSelector();
+    };
+
+    window.selectActiveSet = function(setIdx) {
+      const match = getActiveMatch();
+      if (match.type === 'extra_set') return;
+      match.activeSetIndex = Math.min(2, Math.max(0, setIdx));
+      saveState(true);
+      renderScoreboard();
+    };
+
+    window.adjustGame = function(side, delta) {
+      const match = getActiveMatch();
+      const setIdx = match.type === 'extra_set' ? 0 : match.activeSetIndex;
+      const currentSet = match.sets[setIdx];
+      const curVal = typeof currentSet[side === 'A' ? 'a' : 'b'] === 'number' ? currentSet[side === 'A' ? 'a' : 'b'] : 0;
+      const nextVal = Math.max(0, Math.min(20, curVal + delta));
+
+      if (nextVal === curVal) return;
+
+      pushUndoSnapshot();
+      if (side === 'A') {
+        currentSet.a = nextVal;
+        if (typeof currentSet.b !== 'number') currentSet.b = 0;
+      } else {
+        currentSet.b = nextVal;
+        if (typeof currentSet.a !== 'number') currentSet.a = 0;
+      }
+
+      saveState(true);
+      renderAll();
+    };
+
+    window.quickCloseSet = function(aGames, bGames) {
+      const match = getActiveMatch();
+      if (match.type === 'extra_set') return;
+      const idx = match.activeSetIndex;
+
+      pushUndoSnapshot();
+      match.sets[idx] = { a: aGames, b: bGames };
+      if (idx < 2) {
+        match.activeSetIndex = idx + 1;
+      }
+
+      saveState(true);
+      renderAll();
+      showToast(`${idx + 1}° set impostato su ${aGames}-${bGames}`);
+    };
+
+    window.createQuickExtraSet = function() {
+      const active = getActiveMatch();
+      openCreateMatchModal('extra_set', {
+        type: 'extra_set',
+        label: '3° Set Extra',
+        dateLabel: 'Cambio coppie',
+        pairA: [active.pairB[0], active.pairA[1]],
+        pairB: [active.pairA[0], active.pairB[1]],
+        sets: [{ a: null, b: null }, { a: null, b: null }, { a: null, b: null }],
+        _isQuickExtra: true
+      });
+    };
+
+    function populatePlayerSelects(prefix) {
+      const ids = [`${prefix}P1`, `${prefix}P2`, `${prefix}P3`, `${prefix}P4`];
+      ids.forEach((id) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = PLAYERS.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      });
+    }
+
+    window.openCreateMatchModal = function(type = 'official', presetMatch = null) {
+      editingMatchId = presetMatch && !presetMatch._isQuickExtra ? presetMatch.id : null;
+      modalFormType = presetMatch && presetMatch.type ? presetMatch.type : (type === 'extra_set' ? 'extra_set' : 'official');
+
+      const nextNum = appState.matches.filter((m) => m.type === 'official').length + 1;
+      document.getElementById('formModalTag').textContent = editingMatchId ? 'MODIFICA PARTITA' : 'NUOVA INSERZIONE';
+      document.getElementById('formModalTitle').textContent = editingMatchId
+        ? 'Modifica Partita'
+        : (modalFormType === 'extra_set' ? 'Nuovo 3° Set Extra (Solo Game)' : `Nuova Giornata (${nextNum}ª)`);
+
+      document.getElementById('formLabelInput').value = presetMatch
+        ? presetMatch.label
+        : (modalFormType === 'extra_set' ? '3° Set Extra' : `${nextNum}ª Giornata`);
+      document.getElementById('formDateInput').value = presetMatch
+        ? (presetMatch.dateLabel || '')
+        : (modalFormType === 'extra_set' ? 'Cambio coppie' : 'Da definire');
+
+      populatePlayerSelects('form');
+      const pA = presetMatch && presetMatch.pairA ? presetMatch.pairA : ['Andreuccio', 'Rosariuccio'];
+      const pB = presetMatch && presetMatch.pairB ? presetMatch.pairB : ['Giovannino', 'Matteuccio'];
+      document.getElementById('formP1').value = pA[0];
+      document.getElementById('formP2').value = pA[1];
+      document.getElementById('formP3').value = pB[0];
+      document.getElementById('formP4').value = pB[1];
+      document.getElementById('formPairError').classList.add('hidden');
+
+      document.getElementById('formDeleteBtn').classList.toggle('hidden', !editingMatchId);
+      renderFormTypeUI(presetMatch ? normalizeMatch(presetMatch).sets : null);
+
+      const modal = document.getElementById('matchFormModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.openEditMatchModal = function(matchId) {
+      const m = appState.matches.find((item) => item.id === matchId);
+      if (!m) return;
+      openCreateMatchModal(m.type, m);
+    };
+
+    window.closeMatchFormModal = function() {
+      const modal = document.getElementById('matchFormModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingMatchId = null;
+    };
+
+    function renderFormTypeUI(existingSets = null) {
+      const offBtn = document.getElementById('modalTypeOfficialBtn');
+      const extBtn = document.getElementById('modalTypeExtraBtn');
+
+      if (modalFormType === 'official') {
+        offBtn.className = 'btn-touch px-3 py-2.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs sm:text-sm';
+        extBtn.className = 'btn-touch px-3 py-2.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 font-black text-xs sm:text-sm';
+      } else {
+        extBtn.className = 'btn-touch px-3 py-2.5 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-950 font-black text-xs sm:text-sm';
+        offBtn.className = 'btn-touch px-3 py-2.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 font-black text-xs sm:text-sm';
+      }
+
+      const setsBox = document.getElementById('formSetsInputs');
+      const s = existingSets || [
+        { a: null, b: null },
+        { a: null, b: null },
+        { a: null, b: null }
+      ];
+
+      if (modalFormType === 'extra_set') {
+        setsBox.innerHTML = `
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300/70 space-y-2">
+            <div class="text-xs font-black text-amber-900">Game 3° Set Extra (vale solo +1 pt/game, no bonus match)</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-emerald-800 mb-1">Game Coppia A</label>
+                <input id="formS1A" type="number" min="0" max="20" value="${s[0].a ?? ''}" placeholder="0" class="w-full min-h-[46px] px-3 rounded-xl bg-white border border-slate-300 text-slate-900 font-black text-center text-base" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-sky-800 mb-1">Game Coppia B</label>
+                <input id="formS1B" type="number" min="0" max="20" value="${s[0].b ?? ''}" placeholder="0" class="w-full min-h-[46px] px-3 rounded-xl bg-white border border-slate-300 text-slate-900 font-black text-center text-base" />
+              </div>
+            </div>
           </div>
         `;
-        matchesListEl.appendChild(div);
-      });
-
-      matchesListEl.querySelectorAll("button[data-save]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.getAttribute("data-save");
-          const scoreA = Math.max(0, parseInt(document.getElementById(`a_${id}`).value, 10) || 0);
-          const scoreB = Math.max(0, parseInt(document.getElementById(`b_${id}`).value, 10) || 0);
-
-          const updated = currentMatches.map((item) =>
-            item.id === id ? { ...item, scoreA, scoreB } : item
-          );
-
-          btn.textContent = "Salvo...";
-          await setDoc(tournamentRef, { matches: updated }, { merge: true });
-          btn.textContent = "Salvato";
-          setTimeout(() => { btn.textContent = "Salva"; }, 1200);
-        });
-      });
-    }
-
-    function renderStandings(matches) {
-      const stats = Object.fromEntries(
-        PLAYERS.map((p) => [p, { played: 0, wins: 0, games: 0 }])
-      );
-
-      matches.forEach((m) => {
-        const a = Number(m.scoreA) || 0;
-        const b = Number(m.scoreB) || 0;
-        if (a === 0 && b === 0) return;
-
-        const aWon = a > b;
-        const bWon = b > a;
-
-        m.pairA.forEach((p) => {
-          if (!stats[p]) return;
-          stats[p].played += 1;
-          stats[p].games += a;
-          if (aWon) stats[p].wins += 1;
-        });
-
-        m.pairB.forEach((p) => {
-          if (!stats[p]) return;
-          stats[p].played += 1;
-          stats[p].games += b;
-          if (bWon) stats[p].wins += 1;
-        });
-      });
-
-      const rows = PLAYERS
-        .map((name) => ({ name, ...stats[name] }))
-        .sort((x, y) => y.wins - x.wins || y.games - x.games || x.name.localeCompare(y.name));
-
-      standingsBodyEl.innerHTML = rows
-        .map(
-          (r) => `
-          <tr>
-            <td><strong>${r.name}</strong></td>
-            <td class="num">${r.played}</td>
-            <td class="num">${r.wins}</td>
-            <td class="num">${r.games}</td>
-          </tr>
-        `
-        )
-        .join("");
-    }
-
-    renderMatches(currentMatches);
-    renderStandings(currentMatches);
-
-    onSnapshot(
-      tournamentRef,
-      (snap) => {
-        statusEl.textContent = "Sincronizzato";
-        statusEl.classList.add("ok");
-        if (snap.exists() && Array.isArray(snap.data().matches)) {
-          currentMatches = snap.data().matches;
-        } else {
-          setDoc(tournamentRef, { matches: DEFAULT_MATCHES });
-        }
-        renderMatches(currentMatches);
-        renderStandings(currentMatches);
-      },
-      () => {
-        statusEl.textContent = "Errore sync";
-        statusEl.classList.remove("ok");
+      } else {
+        setsBox.innerHTML = `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase tracking-wider text-teal-800">Punteggi Set (opzionale)</span>
+              <span class="text-[11px] font-semibold text-amber-800">6-7 / 7-6 = TB auto (+1)</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-extrabold text-slate-700">1° Set (A - B)</div>
+                <div class="flex gap-1">
+                  <input id="formS1A" type="number" min="0" max="20" value="${s[0].a ?? ''}" placeholder="A" class="w-1/2 min-h-[44px] rounded-xl bg-white border border-emerald-300 text-slate-900 font-black text-center" />
+                  <input id="formS1B" type="number" min="0" max="20" value="${s[0].b ?? ''}" placeholder="B" class="w-1/2 min-h-[44px] rounded-xl bg-white border border-sky-300 text-slate-900 font-black text-center" />
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-extrabold text-slate-700">2° Set (A - B)</div>
+                <div class="flex gap-1">
+                  <input id="formS2A" type="number" min="0" max="20" value="${s[1].a ?? ''}" placeholder="A" class="w-1/2 min-h-[44px] rounded-xl bg-white border border-emerald-300 text-slate-900 font-black text-center" />
+                  <input id="formS2B" type="number" min="0" max="20" value="${s[1].b ?? ''}" placeholder="B" class="w-1/2 min-h-[44px] rounded-xl bg-white border border-sky-300 text-slate-900 font-black text-center" />
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-extrabold text-slate-700">3° Set (A - B)</div>
+                <div class="flex gap-1">
+                  <input id="formS3A" type="number" min="0" max="20" value="${s[2].a ?? ''}" placeholder="A" class="w-1/2 min-h-[44px] rounded-xl bg-white border border-emerald-300 text-slate-900 font-black text-center" />
+                  <input id="formS3B" type="number" min="0" max="20" value="${s[2].b ?? ''}" placeholder="B" class="w-1/2 min-h-[44px] rounded-xl bg-white border border-sky-300 text-slate-900 font-black text-center" />
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
       }
-    );
+    }
+
+    window.setModalFormType = function(type) {
+      modalFormType = type;
+      renderFormTypeUI();
+    };
+
+    window.submitMatchForm = function(event) {
+      event.preventDefault();
+      const p1 = document.getElementById('formP1').value;
+      const p2 = document.getElementById('formP2').value;
+      const p3 = document.getElementById('formP3').value;
+      const p4 = document.getElementById('formP4').value;
+
+      const uniqueCheck = new Set([p1, p2, p3, p4]);
+      const errEl = document.getElementById('formPairError');
+      if (uniqueCheck.size !== 4) {
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      const label = document.getElementById('formLabelInput').value.trim() || (modalFormType === 'extra_set' ? '3° Set Extra' : 'Giornata');
+      const dateLabel = document.getElementById('formDateInput').value.trim() || (modalFormType === 'extra_set' ? 'Set Extra' : 'Da definire');
+
+      const parseNum = (id) => {
+        const el = document.getElementById(id);
+        if (!el || el.value === '') return null;
+        const n = parseInt(el.value, 10);
+        return Number.isNaN(n) ? null : Math.max(0, n);
+      };
+
+      let sets = [
+        { a: null, b: null },
+        { a: null, b: null },
+        { a: null, b: null }
+      ];
+
+      if (modalFormType === 'extra_set') {
+        sets = [
+          { a: parseNum('formS1A'), b: parseNum('formS1B') },
+          { a: null, b: null },
+          { a: null, b: null }
+        ];
+      } else {
+        sets = [
+          { a: parseNum('formS1A'), b: parseNum('formS1B') },
+          { a: parseNum('formS2A'), b: parseNum('formS2B') },
+          { a: parseNum('formS3A'), b: parseNum('formS3B') }
+        ];
+      }
+
+      pushUndoSnapshot();
+
+      if (editingMatchId) {
+        const idx = appState.matches.findIndex((m) => m.id === editingMatchId);
+        if (idx !== -1) {
+          appState.matches[idx] = normalizeMatch({
+            ...appState.matches[idx],
+            type: modalFormType,
+            label,
+            dateLabel,
+            pairA: [p1, p2],
+            pairB: [p3, p4],
+            sets
+          });
+          appState.activeMatchId = appState.matches[idx].id;
+          showToast('Partita aggiornata!');
+        }
+      } else {
+        const newMatch = normalizeMatch({
+          id: 'm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+          type: modalFormType,
+          label,
+          dateLabel,
+          pairA: [p1, p2],
+          pairB: [p3, p4],
+          activeSetIndex: 0,
+          sets
+        });
+        appState.matches.push(newMatch);
+        appState.activeMatchId = newMatch.id;
+        showToast(modalFormType === 'extra_set' ? '3° Set Extra aggiunto!' : 'Nuova giornata aggiunta!');
+      }
+
+      saveState(true);
+      closeMatchFormModal();
+      switchTab('campo');
+      renderAll();
+    };
+
+    window.deleteEditingMatch = function() {
+      if (!editingMatchId) return;
+      if (appState.matches.length <= 1) {
+        showToast('Deve restare almeno una partita', 'warn');
+        return;
+      }
+      pushUndoSnapshot();
+      appState.matches = appState.matches.filter((m) => m.id !== editingMatchId);
+      if (!appState.matches.some((m) => m.id === appState.activeMatchId)) {
+        appState.activeMatchId = appState.matches[0].id;
+      }
+      saveState(true);
+      closeMatchFormModal();
+      renderAll();
+      showToast('Partita eliminata');
+    };
+
+    window.switchTab = function(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach((el) => {
+        el.classList.toggle('hidden', el.id !== `tab-${tabName}`);
+      });
+
+      document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-emerald-700', isActive);
+        btn.classList.toggle('bg-emerald-50', isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.setMatchFilter = function(filter) {
+      matchFilter = filter;
+      document.querySelectorAll('.match-filter-btn').forEach((btn) => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? 'match-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-white shrink-0'
+          : 'match-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200/80 text-slate-700 shrink-0';
+      });
+      renderMatchesList();
+    };
+
+    function renderMatchSelector() {
+      const sel = document.getElementById('activeMatchSelect');
+      if (!sel) return;
+
+      sel.innerHTML = appState.matches.map((m, i) => {
+        const res = computeMatchResult(m);
+        const tag = m.type === 'extra_set' ? '⚡ 3° Set Extra' : `🏆 ${m.label}`;
+        const status = m.type === 'extra_set'
+          ? (res.hasStarted ? `${res.gwA}-${res.gwB}` : 'Solo game')
+          : (res.isFinished ? `${res.outcomeA}` : (res.hasStarted ? `Set ${res.setsA}-${res.setsB}` : 'Da giocare'));
+        return `<option value="${escapeHtml(m.id)}" ${m.id === appState.activeMatchId ? 'selected' : ''}>
+          ${i + 1}. ${escapeHtml(tag)} (${escapeHtml(m.dateLabel)}) · ${escapeHtml(m.pairA[0])}+${escapeHtml(m.pairA[1])} vs ${escapeHtml(m.pairB[0])}+${escapeHtml(m.pairB[1])} [${escapeHtml(status)}]
+        </option>`;
+      }).join('');
+    }
+
+    function renderScoreboard() {
+      const panel = document.getElementById('scoreboardPanel');
+      const match = getActiveMatch();
+      const res = computeMatchResult(match);
+
+      const typeBadge = res.isExtra
+        ? `<span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black uppercase">⚡ 3° Set Extra · Solo Game</span>`
+        : `<span class="px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-black uppercase">🏆 Match Ufficiale</span>`;
+
+      const outcomeBadge = res.isExtra
+        ? `<span class="text-xs font-extrabold text-amber-800">+1 pt per game vinto</span>`
+        : res.isFinished
+          ? `<span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-black">Finale ${res.outcomeA}</span>`
+          : `<span class="text-xs font-bold text-slate-600">Set ${res.setsA}-${res.setsB}</span>`;
+
+      const setsChipsHtml = res.isExtra
+        ? ''
+        : [0, 1, 2].map((idx) => {
+            const s = match.sets[idx];
+            const isSelected = match.activeSetIndex === idx;
+            const aTxt = typeof s.a === 'number' ? s.a : '0';
+            const bTxt = typeof s.b === 'number' ? s.b : '0';
+            const tbTag = isTiebreakSet(s.a, s.b)
+              ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px]">TB</span>`
+              : '';
+            return `
+              <button
+                type="button"
+                onclick="selectActiveSet(${idx})"
+                class="btn-touch px-3 py-2 rounded-2xl border text-left transition ${
+                  isSelected
+                    ? 'bg-emerald-50 border-emerald-500 text-slate-900 shadow-sm'
+                    : 'bg-white border-slate-200 text-slate-700 hover:border-teal-400'
+                }"
+              >
+                <div class="flex items-center justify-between text-[10px] font-black uppercase ${isSelected ? 'text-emerald-700' : 'text-slate-500'}">
+                  <span>${idx + 1}° Set</span>
+                  ${isSelected ? '<span>ATTIVO</span>' : ''}
+                </div>
+                <div class="text-base font-black text-slate-900 mt-0.5">${aTxt} - ${bTxt}${tbTag}</div>
+              </button>
+            `;
+          }).join('');
+
+      const curSet = res.isExtra ? match.sets[0] : match.sets[match.activeSetIndex];
+      const curA = typeof curSet.a === 'number' ? curSet.a : 0;
+      const curB = typeof curSet.b === 'number' ? curSet.b : 0;
+
+      const quickCloseHtml = res.isExtra
+        ? ''
+        : `
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-teal-800">
+              Chiusura rapida ${match.activeSetIndex + 1}° set (A - B)
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" onclick="quickCloseSet(6, 4)" class="btn-touch py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-black text-slate-800">6-4</button>
+              <button type="button" onclick="quickCloseSet(6, 3)" class="btn-touch py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-black text-slate-800">6-3</button>
+              <button type="button" onclick="quickCloseSet(7, 5)" class="btn-touch py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-black text-slate-800">7-5</button>
+              <button type="button" onclick="quickCloseSet(7, 6)" class="btn-touch py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-xs font-black text-amber-950">TB 7-6</button>
+            </div>
+          </div>
+        `;
+
+      const tbNoticeHtml = (!res.isExtra && (res.tbLostSetsA > 0 || res.tbLostSetsB > 0))
+        ? `<div class="px-3 py-2 rounded-2xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-950">
+             🎾 Tie-break rilevato automaticamente:
+             ${res.tbLostSetsA > 0 ? `${escapeHtml(match.pairA.join('+'))} +${res.tbLostSetsA} TB` : ''}
+             ${res.tbLostSetsA > 0 && res.tbLostSetsB > 0 ? ' · ' : ''}
+             ${res.tbLostSetsB > 0 ? `${escapeHtml(match.pairB.join('+'))} +${res.tbLostSetsB} TB` : ''}
+             ${(res.lost3rdSetTbA || res.lost3rdSetTbB) ? ' · +1 extra persa 3° set TB' : ''}
+           </div>`
+        : '';
+
+      panel.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            ${typeBadge}
+            <span class="text-xs font-bold text-slate-600">${escapeHtml(match.dateLabel || '')}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            ${outcomeBadge}
+            <button
+              type="button"
+              onclick="openEditMatchModal('${match.id}')"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-extrabold text-slate-700"
+            >
+              ✏️ Modifica
+            </button>
+          </div>
+        </div>
+
+        ${!res.isExtra ? `<div class="grid grid-cols-3 gap-2">${setsChipsHtml}</div>` : ''}
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-black uppercase tracking-wider text-emerald-800">Coppia A</span>
+                ${!res.isExtra ? `<span class="text-xs font-black px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-900">${res.setsA} set</span>` : ''}
+              </div>
+              <div class="text-sm sm:text-base font-black text-slate-900 mt-1 leading-snug">
+                ${escapeHtml(match.pairA[0])} <span class="text-emerald-600">+</span> ${escapeHtml(match.pairA[1])}
+              </div>
+            </div>
+
+            <div class="text-center py-1 rounded-2xl bg-white border border-emerald-200/80 shadow-2xs">
+              <div class="text-[10px] font-bold uppercase text-slate-500">
+                ${res.isExtra ? 'Game Extra' : `Game ${match.activeSetIndex + 1}° Set`}
+              </div>
+              <div class="text-4xl font-black text-slate-900 leading-none my-1">${curA}</div>
+              <div class="text-[11px] font-bold text-emerald-700">Tot match: ${res.gwA} game</div>
+            </div>
+
+            <div class="space-y-2">
+              <button
+                type="button"
+                onclick="adjustGame('A', 1)"
+                class="btn-touch btn-score-plus w-full rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xl shadow-md flex items-center justify-center gap-1.5"
+              >
+                <span>+1</span>
+                <span class="text-sm uppercase tracking-wide">Game A</span>
+              </button>
+              <button
+                type="button"
+                onclick="adjustGame('A', -1)"
+                class="btn-touch btn-score-minus w-full rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-sm"
+              >
+                −1 Game A
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-black uppercase tracking-wider text-sky-800">Coppia B</span>
+                ${!res.isExtra ? `<span class="text-xs font-black px-2 py-0.5 rounded-lg bg-sky-100 text-sky-900">${res.setsB} set</span>` : ''}
+              </div>
+              <div class="text-sm sm:text-base font-black text-slate-900 mt-1 leading-snug">
+                ${escapeHtml(match.pairB[0])} <span class="text-sky-600">+</span> ${escapeHtml(match.pairB[1])}
+              </div>
+            </div>
+
+            <div class="text-center py-1 rounded-2xl bg-white border border-sky-200/80 shadow-2xs">
+              <div class="text-[10px] font-bold uppercase text-slate-500">
+                ${res.isExtra ? 'Game Extra' : `Game ${match.activeSetIndex + 1}° Set`}
+              </div>
+              <div class="text-4xl font-black text-slate-900 leading-none my-1">${curB}</div>
+              <div class="text-[11px] font-bold text-sky-700">Tot match: ${res.gwB} game</div>
+            </div>
+
+            <div class="space-y-2">
+              <button
+                type="button"
+                onclick="adjustGame('B', 1)"
+                class="btn-touch btn-score-plus w-full rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-xl shadow-md flex items-center justify-center gap-1.5"
+              >
+                <span>+1</span>
+                <span class="text-sm uppercase tracking-wide">Game B</span>
+              </button>
+              <button
+                type="button"
+                onclick="adjustGame('B', -1)"
+                class="btn-touch btn-score-minus w-full rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-sm"
+              >
+                −1 Game B
+              </button>
+            </div>
+          </div>
+        </div>
+
+        ${tbNoticeHtml}
+        ${quickCloseHtml}
+      `;
+
+      renderLiveMatchPoints(match, res);
+    }
+
+    function renderLiveMatchPoints(match, res) {
+      const grid = document.getElementById('liveMatchPointsGrid');
+      const hint = document.getElementById('matchBonusHint');
+      if (!grid || !hint) return;
+
+      if (res.isExtra) {
+        hint.textContent = 'Solo game (+1 pt/game)';
+      } else if (res.isFinished) {
+        hint.textContent = `Bonus A: +${res.bonusA} · Bonus B: +${res.bonusB}`;
+      } else {
+        hint.textContent = 'Bonus assegnati a fine match (2 set)';
+      }
+
+      const items = [
+        { name: match.pairA[0], pts: res.pointsA, bon: res.bonusA, gw: res.gwA, accent: 'text-emerald-700' },
+        { name: match.pairA[1], pts: res.pointsA, bon: res.bonusA, gw: res.gwA, accent: 'text-emerald-700' },
+        { name: match.pairB[0], pts: res.pointsB, bon: res.bonusB, gw: res.gwB, accent: 'text-sky-700' },
+        { name: match.pairB[1], pts: res.pointsB, bon: res.bonusB, gw: res.gwB, accent: 'text-sky-700' }
+      ];
+
+      grid.innerHTML = items.map((it) => `
+        <div class="px-3 py-2 rounded-2xl bg-white border border-slate-200 flex items-center justify-between">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(it.name)}</div>
+            <div class="text-[10px] text-slate-500">${res.isExtra ? `${it.gw} game` : `${it.bon} bon + ${it.gw} gw`}</div>
+          </div>
+          <div class="text-base font-black ${it.accent} ml-2">+${it.pts}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderMatchesList() {
+      const container = document.getElementById('matchesListContainer');
+      if (!container) return;
+
+      const filtered = appState.matches.filter((m) => {
+        if (matchFilter === 'all') return true;
+        return m.type === matchFilter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 text-center space-y-2">
+            <div class="text-sm font-black text-slate-900">Nessuna partita in questo filtro</div>
+            <p class="text-xs text-slate-500">Aggiungi una nuova giornata o un 3° set extra.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((m, idx) => {
+        const res = computeMatchResult(m);
+        const isCurrent = m.id === appState.activeMatchId;
+        const badge = m.type === 'extra_set'
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-black uppercase">3° Set Extra</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black uppercase">Ufficiale</span>`;
+
+        const statusChip = m.type === 'extra_set'
+          ? `<span class="text-xs font-black text-amber-800">${res.gwA} - ${res.gwB} game</span>`
+          : (res.isFinished
+              ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-black">${res.outcomeA}</span>`
+              : `<span class="text-xs font-bold text-slate-600">${res.hasStarted ? 'In corso' : 'Da giocare'}</span>`);
+
+        const tbPill = (!res.isExtra && (res.tbLostSetsA > 0 || res.tbLostSetsB > 0))
+          ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold">TB Bonus</span>`
+          : '';
+
+        return `
+          <div class="glass-card rounded-3xl p-3.5 space-y-2.5 ${isCurrent ? 'ring-2 ring-emerald-500' : ''}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-black text-teal-800">#${idx + 1}</span>
+                ${badge}
+                ${tbPill}
+                <span class="text-xs font-bold text-slate-900">${escapeHtml(m.label)}</span>
+                <span class="text-[11px] text-slate-500">· ${escapeHtml(m.dateLabel || '')}</span>
+              </div>
+              ${statusChip}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+              <div class="px-3 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between">
+                <span class="font-extrabold text-slate-900 truncate">${escapeHtml(m.pairA[0])} + ${escapeHtml(m.pairA[1])}</span>
+                <span class="font-black text-emerald-700 ml-2">+${res.pointsA} pt</span>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-sky-50/80 border border-sky-200 flex items-center justify-between">
+                <span class="font-extrabold text-slate-900 truncate">${escapeHtml(m.pairB[0])} + ${escapeHtml(m.pairB[1])}</span>
+                <span class="font-black text-sky-700 ml-2">+${res.pointsB} pt</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <span class="text-[11px] font-bold text-slate-600 truncate">${escapeHtml(res.summaryText)}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onclick="openEditMatchModal('${m.id}')"
+                  class="btn-touch px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-extrabold text-slate-700"
+                >
+                  Modifica
+                </button>
+                <button
+                  type="button"
+                  onclick="selectMatchAndGoCampo('${m.id}')"
+                  class="btn-touch px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black"
+                >
+                  Segna
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.selectMatchAndGoCampo = function(matchId) {
+      appState.activeMatchId = matchId;
+      saveState(true);
+      switchTab('campo');
+      renderAll();
+    };
+
+    function renderStandings() {
+      const { ranked, completedOfficialCount } = computeStandings();
+      const cardsContainer = document.getElementById('standingsCardsContainer');
+      const tbody = document.getElementById('standingsTableBody');
+      const badge = document.getElementById('completedMatchesBadge');
+
+      if (badge) {
+        const totalOfficial = appState.matches.filter((m) => m.type === 'official').length;
+        badge.textContent = `${completedOfficialCount}/${totalOfficial} match chiusi`;
+      }
+
+      if (cardsContainer) {
+        cardsContainer.innerHTML = ranked.map((r) => {
+          const isFirst = r.rank === 1 && r.points > 0;
+          const medal = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : `${r.rank}°`;
+          const diffSign = r.diff > 0 ? `+${r.diff}` : `${r.diff}`;
+          return `
+            <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 ${isFirst ? 'border-amber-400 bg-amber-50/70' : ''}">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center font-black text-sm text-slate-900 shrink-0">
+                  ${medal}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-black text-slate-900 truncate">${escapeHtml(r.player)}</div>
+                  <div class="text-[11px] text-slate-600">
+                    ${r.matchesPlayed}M · ${r.w20 + r.w21}V-${r.l12 + r.l02}P · <strong class="text-teal-800">${r.gw} GW</strong> · Diff <strong class="text-slate-900">${diffSign}</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xl font-black text-emerald-700 leading-none">${r.points}</div>
+                <div class="text-[10px] font-bold text-slate-500 mt-0.5">Bon ${r.bonusPoints} + GW ${r.gw}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (tbody) {
+        tbody.innerHTML = ranked.map((r) => {
+          const diffSign = r.diff > 0 ? `+${r.diff}` : `${r.diff}`;
+          return `
+            <tr class="text-slate-700">
+              <td class="py-2 px-2 font-black text-teal-800">${r.rank}°</td>
+              <td class="py-2 px-2 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(r.player)}</td>
+              <td class="py-2 px-1.5 text-center">${r.matchesPlayed}</td>
+              <td class="py-2 px-1.5 text-center">${r.w20}</td>
+              <td class="py-2 px-1.5 text-center">${r.w21}</td>
+              <td class="py-2 px-1.5 text-center">${r.l12}</td>
+              <td class="py-2 px-1.5 text-center">${r.l02}</td>
+              <td class="py-2 px-1.5 text-center font-bold text-amber-800">${r.bonusPoints}</td>
+              <td class="py-2 px-1.5 text-center font-bold text-teal-800">${r.gw}</td>
+              <td class="py-2 px-1.5 text-center text-slate-500">${r.gl}</td>
+              <td class="py-2 px-1.5 text-center font-bold">${diffSign}</td>
+              <td class="py-2 px-2 text-right font-black text-emerald-700">${r.points}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderHeaderSubtitle() {
+      const sub = document.getElementById('headerSubtitle');
+      if (!sub) return;
+      const officialCount = appState.matches.filter((m) => m.type === 'official').length;
+      const extraCount = appState.matches.filter((m) => m.type === 'extra_set').length;
+      sub.textContent = `${officialCount} giornate · ${extraCount} set extra · Bonus + TB auto`;
+    }
+
+    function renderAll() {
+      renderHeaderSubtitle();
+      renderMatchSelector();
+      renderScoreboard();
+      renderMatchesList();
+      renderStandings();
+      updateUndoButton();
+    }
+
+    window.exportJsonBackup = function() {
+      try {
+        const payload = JSON.stringify({
+          app: 'torneo-padel-bordocampo',
+          exportedAt: new Date().toISOString(),
+          state: appState
+        }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'torneo-padel-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Backup JSON esportato!');
+      } catch (err) {
+        showToast('Impossibile esportare il file JSON', 'err');
+      }
+    };
+
+    window.importJsonBackup = function(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const candidate = parsed && parsed.state ? parsed.state : parsed;
+          const sanitized = sanitizeStateData(candidate);
+          if (!sanitized) {
+            showToast('File JSON non valido per questo torneo', 'err');
+            return;
+          }
+          pushUndoSnapshot();
+          appState = sanitized;
+          saveState(true);
+          renderAll();
+          showToast('Dati importati e sincronizzati!');
+        } catch (err) {
+          showToast('Errore nella lettura del file JSON', 'err');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    window.openResetModal = function() {
+      const modal = document.getElementById('resetConfirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeResetModal = function() {
+      const modal = document.getElementById('resetConfirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.confirmResetTournament = function() {
+      pushUndoSnapshot();
+      appState = createInitialState();
+      saveState(true);
+      closeResetModal();
+      switchTab('campo');
+      renderAll();
+      showToast('Torneo azzerato');
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      appState = loadLocalState();
+      populatePlayerSelects('form');
+      switchTab('campo');
+      renderAll();
+      startCloudListener();
+    });
   </script>
 </body>
 </html>
-```[cite: 8]
