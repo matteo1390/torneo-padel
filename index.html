@@ -373,7 +373,8 @@
             • <strong>Ogni game vinto</strong> in tutti i set vale <strong>+1 pt</strong> per giocatore.<br />
             • <strong>Set perso al tie-break</strong> (es. <code>6-7</code> o <code>7-6</code>): rilevato automaticamente e premia con <strong>+1 pt bonus</strong> per set (non somma ai Game Vinti GW).<br />
             • <strong>Partita persa al 3° set al tie-break</strong>: rilevata automaticamente sul 3° set al TB e assegna <strong>+1 pt extra</strong> (con bonus sconfitta <code>1-2</code> calibrato così chi vince <code>2-1</code> resta sempre davanti).<br />
-            • <strong>3° Set Extra</strong> (anche con cambio coppie): conteggia <strong>solo i game</strong> (<code>+1 pt/game</code>), senza bonus set/partita.
+            • <strong>3° Set Extra</strong> (anche con cambio coppie): conteggia <strong>solo i game</strong> (<code>+1 pt/game</code>), senza bonus set/partita.<br />
+            • <strong>Regola anti-sorpasso</strong>: a fine match ufficiale, se la coppia perdente totalizza punti uguali o superiori alla vincente, viene limitata al massimo a <strong>1 punto in meno</strong> rispetto alla vincente.
           </p>
         </div>
       </div>
@@ -1015,6 +1016,25 @@
         .map((s) => `${s.a ?? 0}-${s.b ?? 0}${isTiebreakSet(s.a, s.b) ? ' (TB)' : ''}`)
         .join(' · ');
 
+      let pointsA = bonusA + gwA;
+      let pointsB = bonusB + gwB;
+      let antiSorpassoA = 0;
+      let antiSorpassoB = 0;
+
+      if (isFinished) {
+        if (setsA > setsB && pointsB >= pointsA) {
+          const cappedB = Math.max(0, pointsA - 1);
+          antiSorpassoB = cappedB - pointsB;
+          pointsB = cappedB;
+          bonusB = Math.max(0, pointsB - gwB);
+        } else if (setsB > setsA && pointsA >= pointsB) {
+          const cappedA = Math.max(0, pointsB - 1);
+          antiSorpassoA = cappedA - pointsA;
+          pointsA = cappedA;
+          bonusA = Math.max(0, pointsA - gwA);
+        }
+      }
+
       return {
         isExtra: false,
         isFinished,
@@ -1027,8 +1047,10 @@
         bonusB,
         gwA,
         gwB,
-        pointsA: bonusA + gwA,
-        pointsB: bonusB + gwB,
+        pointsA,
+        pointsB,
+        antiSorpassoA,
+        antiSorpassoB,
         tbLostSetsA,
         tbLostSetsB,
         lost3rdSetTbA,
@@ -1535,6 +1557,12 @@
           </div>
         `;
 
+      const antiSorpassoHtml = (!res.isExtra && (res.antiSorpassoA < 0 || res.antiSorpassoB < 0))
+        ? `<div class="px-3 py-2 rounded-2xl bg-sky-50 border border-sky-300 text-xs font-bold text-sky-950">
+             🛡️ Regola anti-sorpasso attiva: ${res.antiSorpassoB < 0 ? `${escapeHtml(match.pairB.join('+'))} (${res.antiSorpassoB} pt)` : `${escapeHtml(match.pairA.join('+'))} (${res.antiSorpassoA} pt)`} limitata sotto chi ha vinto il match.
+           </div>`
+        : '';
+
       const tbNoticeHtml = (!res.isExtra && (res.tbLostSetsA > 0 || res.tbLostSetsB > 0))
         ? `<div class="px-3 py-2 rounded-2xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-950">
              🎾 Tie-break rilevato automaticamente:
@@ -1644,6 +1672,7 @@
         </div>
 
         ${tbNoticeHtml}
+        ${antiSorpassoHtml}
         ${quickCloseHtml}
       `;
 
