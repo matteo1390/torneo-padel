@@ -97,6 +97,9 @@
             <span id="cloudSyncBadge" class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-amber-100 text-amber-900 border border-amber-300">
               Sync...
             </span>
+            <span id="authStatusBadge" class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-slate-100 text-slate-700 border border-slate-300">
+              Sola lettura
+            </span>
           </div>
           <p id="headerSubtitle" class="text-[11px] sm:text-xs text-slate-600 truncate">
             4 giocatori · Bonus + TB automatici
@@ -105,6 +108,15 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="authHeaderBtn"
+          type="button"
+          onclick="toggleAuthPanel()"
+          class="btn-touch px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-extrabold text-slate-800"
+          title="Accesso organizzatore"
+        >
+          🔐 Login
+        </button>
         <button
           id="undoBtn"
           type="button"
@@ -124,6 +136,58 @@
           <span>+</span>
           <span>Giornata</span>
         </button>
+      </div>
+    </div>
+
+    <!-- Pannello compatto di Login / Logout -->
+    <div id="authLoginPanel" class="hidden border-t border-slate-200 bg-slate-50/95">
+      <div class="max-w-3xl mx-auto px-3.5 py-3">
+        <div id="authLoggedOutView" class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-slate-800">Accesso Organizzatore (per salvare i punteggi)</span>
+            <button type="button" onclick="toggleAuthPanel(false)" class="text-xs font-bold text-slate-500 hover:text-slate-800">Chiudi ✕</button>
+          </div>
+          <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              id="loginEmailInput"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="La tua email"
+              class="min-h-[42px] px-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-xs font-bold focus:outline-none focus:border-emerald-500"
+            />
+            <input
+              id="loginPasswordInput"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Password"
+              class="min-h-[42px] px-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-xs font-bold focus:outline-none focus:border-emerald-500"
+            />
+            <button
+              type="submit"
+              class="btn-touch min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black"
+            >
+              Accedi
+            </button>
+          </form>
+        </div>
+
+        <div id="authLoggedInView" class="hidden flex items-center justify-between gap-2 flex-wrap">
+          <div class="text-xs font-bold text-emerald-900">
+            ✅ Connesso come <span id="authUserEmailLabel" class="font-black"></span> — Scrittura abilitata
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="handleLogout()"
+              class="btn-touch px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-extrabold"
+            >
+              Esci
+            </button>
+            <button type="button" onclick="toggleAuthPanel(false)" class="text-xs font-bold text-slate-500 hover:text-slate-800">Chiudi ✕</button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -499,6 +563,12 @@
       setDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBdDgODi7Yi2T7HEwsmpN4Ix5yaINvRFjM",
@@ -511,12 +581,14 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
     const tournamentDocRef = doc(db, "tornei", "quattro-amici");
 
     const STORAGE_KEY = 'torneo_padel_bordocampo_v1';
     const PLAYERS = ['Andreuccio', 'Rosariuccio', 'Giovannino', 'Matteuccio'];
 
     let appState = null;
+    let currentUser = null;
     let undoStack = [];
     let currentTab = 'campo';
     let matchFilter = 'all';
@@ -524,6 +596,71 @@
     let editingMatchId = null;
     let toastTimer = null;
     let ignoreNextSnapshot = false;
+
+    window.toggleAuthPanel = function(forceState) {
+      const panel = document.getElementById('authLoginPanel');
+      if (!panel) return;
+      const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !shouldShow);
+    };
+
+    function updateAuthUI(user) {
+      currentUser = user || null;
+      const badge = document.getElementById('authStatusBadge');
+      const headerBtn = document.getElementById('authHeaderBtn');
+      const loggedOutView = document.getElementById('authLoggedOutView');
+      const loggedInView = document.getElementById('authLoggedInView');
+      const emailLabel = document.getElementById('authUserEmailLabel');
+
+      if (currentUser) {
+        if (badge) {
+          badge.textContent = 'Admin';
+          badge.className = 'px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        }
+        if (headerBtn) headerBtn.textContent = '👤 Admin';
+        if (loggedOutView) loggedOutView.classList.add('hidden');
+        if (loggedInView) loggedInView.classList.remove('hidden');
+        if (emailLabel) emailLabel.textContent = currentUser.email || '';
+      } else {
+        if (badge) {
+          badge.textContent = 'Sola lettura';
+          badge.className = 'px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-slate-100 text-slate-700 border border-slate-300';
+        }
+        if (headerBtn) headerBtn.textContent = '🔐 Login';
+        if (loggedOutView) loggedOutView.classList.remove('hidden');
+        if (loggedInView) loggedInView.classList.add('hidden');
+        if (emailLabel) emailLabel.textContent = '';
+      }
+    }
+
+    window.handleLoginSubmit = async function(event) {
+      event.preventDefault();
+      const emailEl = document.getElementById('loginEmailInput');
+      const passEl = document.getElementById('loginPasswordInput');
+      const email = emailEl ? emailEl.value.trim() : '';
+      const password = passEl ? passEl.value : '';
+      if (!email || !password) return;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        if (passEl) passEl.value = '';
+        toggleAuthPanel(false);
+        showToast('Accesso effettuato! Ora puoi salvare i dati');
+        saveState(true);
+      } catch (err) {
+        showToast('Credenziali non valide o accesso negato', 'err');
+      }
+    };
+
+    window.handleLogout = async function() {
+      try {
+        await signOut(auth);
+        toggleAuthPanel(false);
+        showToast('Disconnesso (modalità sola lettura)', 'warn');
+      } catch (err) {
+        showToast('Errore durante la disconnessione', 'err');
+      }
+    };
 
     function setCloudBadge(mode) {
       const el = document.getElementById('cloudSyncBadge');
@@ -683,15 +820,24 @@
 
       if (!syncToCloud) return;
 
+      if (!currentUser) {
+        showToast('Accedi con 🔐 Login per salvare nel Cloud', 'warn');
+        return;
+      }
+
       ignoreNextSnapshot = true;
       setDoc(tournamentDocRef, {
         state: appState,
         updatedAt: new Date().toISOString()
       }, { merge: true }).then(() => {
         setCloudBadge('live');
-      }).catch(() => {
+      }).catch((err) => {
         ignoreNextSnapshot = false;
-        setCloudBadge('offline');
+        if (err && err.code === 'permission-denied') {
+          showToast('Permesso negato: verifica email nelle regole Firestore', 'err');
+        } else {
+          setCloudBadge('offline');
+        }
       });
     }
 
@@ -705,7 +851,7 @@
             return;
           }
           if (!snap.exists()) {
-            saveState(true);
+            if (currentUser) saveState(true);
             return;
           }
           const data = snap.data();
@@ -1778,6 +1924,9 @@
       populatePlayerSelects('form');
       switchTab('campo');
       renderAll();
+      onAuthStateChanged(auth, (user) => {
+        updateAuthUI(user);
+      });
       startCloudListener();
     });
   </script>
