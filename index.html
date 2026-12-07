@@ -648,7 +648,9 @@
         showToast('Accesso effettuato! Ora puoi salvare i dati');
         saveState(true);
       } catch (err) {
-        showToast('Credenziali non valide o accesso negato', 'err');
+        const code = err && err.code ? err.code : 'errore-sconosciuto';
+        console.error('Firebase Auth error:', err);
+        showToast(`Errore login (${code})`, 'err');
       }
     };
 
